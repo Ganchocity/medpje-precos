@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPJe v2.2.22 — Planos e Preços para Médicos Peritos Judiciais</title>
+  <meta name="description" content="Automação de PJe em lote, SISPERJUD, eProc/BPS, funil AJG, prontuário clínico e pré-laudo com IA sem custo variável de API. Teste grátis por 15 dias na Chrome Web Store." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#topo" class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v20M2 12h20" />
+            <rect x="4" y="4" width="16" height="16" rx="4" />
+          </svg>
+        </span>
+        <div class="flex flex-col leading-none">
+          <span class="text-lg font-extrabold tracking-tight text-slate-900">MedPJe</span>
+          <span class="text-[11px] font-semibold text-sky-700">v2.2.22 · Multi-Portal</span>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex" aria-label="Navegação principal">
+        <a href="#planos" class="transition hover:text-slate-900">Planos</a>
+        <a href="#calculadora" class="transition hover:text-slate-900">Calculadora de Economia</a>
+        <a href="#comparativo" class="transition hover:text-slate-900">Recursos</a>
+        <a href="#faq" class="transition hover:text-slate-900">Dúvidas</a>
+      </nav>
+
+      <div class="hidden items-center gap-3 md:flex">
+        <a href="https://chromewebstore.google.com/detail/medpje/lnafmhkigohgkeodekeogpeihijmacla" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+          <i data-lucide="chrome" class="h-4 w-4 text-sky-600"></i>
+          Testar Grátis (15 dias)
+        </a>
+        <button type="button" id="nav-cta-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700">
+          Assinar Agora
+        </button>
+      </div>
+
+      <button type="button" id="mobile-menu-btn" class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 md:hidden" aria-label="Abrir menu">
+        <i data-lucide="menu" class="h-5 w-5"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+      <div class="flex flex-col gap-3 text-sm font-medium text-slate-700">
+        <a href="#planos" class="mobile-nav-link py-1.5">Planos e Preços</a>
+        <a href="#calculadora" class="mobile-nav-link py-1.5">Calculadora de Economia</a>
+        <a href="#comparativo" class="mobile-nav-link py-1.5">Comparativo de Recursos</a>
+        <a href="#faq" class="mobile-nav-link py-1.5">Dúvidas Frequentes</a>
+        <div class="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-3">
+          <a href="https://chromewebstore.google.com/detail/medpje/lnafmhkigohgkeodekeogpeihijmacla" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800">
+            Instalar na Chrome Web Store (15 dias grátis)
+          </a>
+          <button type="button" id="mobile-cta-btn" class="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">
+            Assinar Agora
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- Hero -->
+    <section class="relative overflow-hidden border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white px-4 pb-14 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+      <div class="mx-auto max-w-4xl text-center">
+        <div class="mb-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-xs font-semibold text-sky-800">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span>MedPJe v2.2.22 publicada na Chrome Web Store · PJe + SISPERJUD + eProc/BPS</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
+          Menos de 1 perícia AJG paga seu mês inteiro de automação pericial.
+        </h1>
+
+        <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+          Baixe processos e protocole laudos e ausências em lote no <strong>PJe</strong>, sincronize <strong>SISPERJUD</strong> e <strong>eProc/BPS</strong>, concilie honorários no funil <strong>AJG</strong> e gere pré-laudos com citações por ID e página — com <strong>R$ 0 de custo extra de API</strong> e privacidade 100% local (LGPD).
+        </p>
+
+        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href="https://chromewebstore.google.com/detail/medpje/lnafmhkigohgkeodekeogpeihijmacla" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-sky-600/20 transition hover:bg-sky-700 sm:w-auto">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            Testar 15 dias grátis (até 20 laudos)
+          </a>
+          <a href="#planos" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 sm:w-auto">
+            Ver planos e valores
+            <i data-lucide="arrow-down" class="h-4 w-4 text-slate-500"></i>
+          </a>
+        </div>
+
+        <!-- Trust strip -->
+        <div class="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-4 border-t border-slate-200/80 pt-7 text-left sm:grid-cols-3">
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+              <i data-lucide="shield-check" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">100% Local (LGPD)</p>
+              <p class="text-xs text-slate-600">Dados clínicos e autos ficam exclusivamente no seu computador.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
+              <i data-lucide="sparkles" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">Sem cobrança por token</p>
+              <p class="text-xs text-slate-600">Usa sua própria conta ChatGPT, Claude ou Gemini com citações PJe.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+              <i data-lucide="scale" class="h-4 w-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">Base AJG de R$ 300,00</p>
+              <p class="text-xs text-slate-600">1 única perícia de R$ 300 paga o Profissional + IA (R$ 299) integralmente.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="planos" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Planos MedPJe — Transparência Total</h2>
+          <p class="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">Escolha o plano compatível com o seu volume mensal de perícias. Ativação rápida via Pix ou Cartão, sem fidelidade.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+          <i data-lucide="lock" class="h-3.5 w-3.5"></i>
+          Dados clínicos e autos 100% locais no seu PC
+        </span>
+      </div>
+
+      <!-- 4 Official Plan Cards -->
+      <div id="plans-grid" class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Interactive ROI & Savings Calculator -->
+    <section id="calculadora" class="border-y border-slate-200 bg-slate-50/80 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <div class="max-w-2xl">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Calculadora de Economia vs. Concorrentes</h2>
+          <p class="mt-2 text-sm text-slate-600 sm:text-base">
+            Arraste o volume de laudos que você entrega por mês e veja quanto o MedPJe economiza em comparação aos modelos por créditos do <strong>LaudoAssist</strong> e do <strong>Piatã</strong>.
+          </p>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <!-- Controls & Recommendation -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
+            <div class="flex items-baseline justify-between">
+              <label for="volume-slider" class="text-sm font-semibold text-slate-700">Sua produção mensal</label>
+              <span class="tabular-nums text-2xl font-extrabold text-sky-700"><span id="volume-readout">60</span> laudos/mês</span>
+            </div>
+            <input id="volume-slider" type="range" min="10" max="250" step="5" value="60" class="mt-4 w-full" />
+            <div class="mt-2 flex justify-between text-xs font-medium text-slate-500">
+              <span>10</span>
+              <span>50</span>
+              <span>100</span>
+              <span>150</span>
+              <span>200</span>
+              <span>250</span>
+            </div>
+
+            <div class="mt-6 rounded-xl border border-sky-200 bg-sky-50/70 p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-sky-800">Plano MedPJe ideal</span>
+                <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">Mensal</span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span id="calc-plan-name" class="text-lg font-extrabold text-slate-900">Automação PJe</span>
+                <span id="calc-medpje-price" class="tabular-nums text-xl font-extrabold text-sky-700">R$ 199/mês</span>
+              </div>
+              <div class="mt-3 grid grid-cols-2 gap-3 border-t border-sky-200/70 pt-3 text-xs">
+                <div>
+                  <span class="text-slate-600">Custo por laudo</span>
+                  <p id="calc-unit-cost" class="tabular-nums mt-0.5 text-sm font-bold text-slate-900">R$ 3,32</p>
+                </div>
+                <div>
+                  <span class="text-slate-600">Payback (AJG R$ 300)</span>
+                  <p id="calc-payback" class="tabular-nums mt-0.5 text-sm font-bold text-emerald-700">0,66 laudo AJG</p>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="calc-select-btn" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-sky-700">
+              Assinar plano recomendado
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+
+          <!-- Live Visual Comparison Bars -->
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Custo mensal estimado para <span id="bar-volume-label" class="text-sky-700">60</span> laudos/mês</h3>
+              <p class="mt-1 text-xs text-slate-500">Preços públicos coletados em 28/12/2026 nos sites oficiais. Piatã considerado a 1 crédito/laudo (PDFs escaneados podem custar o dobro).</p>
+
+              <div class="mt-6 space-y-5">
+                <!-- MedPJe bar -->
+                <div>
+                  <div class="mb-1.5 flex items-center justify-between text-sm">
+                    <span class="font-bold text-sky-800">MedPJe v2.2.22 (<span id="bar-medpje-tier">Automação PJe</span>)</span>
+                    <span id="bar-medpje-val" class="tabular-nums font-extrabold text-sky-800">R$ 199,00/mês</span>
+                  </div>
+                  <div class="h-4 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div id="bar-medpje-fill" class="h-full rounded-full bg-sky-600 transition-all duration-300" style="width: 30%;"></div>
+                  </div>
+                </div>
+
+                <!-- LaudoAssist bar -->
+                <div>
+                  <div class="mb-1.5 flex items-center justify-between text-sm">
+                    <span class="font-semibold text-slate-700">LaudoAssist (<span id="bar-la-tier">Avançado 100</span>)</span>
+                    <span id="bar-la-val" class="tabular-nums font-bold text-slate-800">R$ 597,90/mês</span>
+                  </div>
+                  <div class="h-4 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div id="bar-la-fill" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 90%;"></div>
+                  </div>
+                </div>
+
+                <!-- Piatã bar -->
+                <div>
+                  <div class="mb-1.5 flex items-center justify-between text-sm">
+                    <span class="font-semibold text-slate-700">Piatã (R$ 10,99/crédito)</span>
+                    <span id="bar-piata-val" class="tabular-nums font-bold text-slate-800">R$ 659,40/mês</span>
+                  </div>
+                  <div class="h-4 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div id="bar-piata-fill" class="h-full rounded-full bg-slate-400 transition-all duration-300" style="width: 100%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Savings Highlight Box -->
+            <div class="mt-7 grid grid-cols-1 gap-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:grid-cols-2">
+              <div>
+                <span class="text-xs font-semibold text-emerald-800">Economia vs. LaudoAssist</span>
+                <p id="save-la-month" class="tabular-nums mt-0.5 text-xl font-extrabold text-emerald-900">R$ 398,90/mês</p>
+                <p id="save-la-year" class="tabular-nums text-xs font-medium text-emerald-700">R$ 4.786,80 economizados por ano</p>
+              </div>
+              <div class="border-t border-emerald-200/80 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                <span class="text-xs font-semibold text-emerald-800">Economia vs. Piatã</span>
+                <p id="save-piata-month" class="tabular-nums mt-0.5 text-xl font-extrabold text-emerald-900">R$ 460,40/mês</p>
+                <p id="save-piata-year" class="tabular-nums text-xs font-medium text-emerald-700">R$ 5.524,80 economizados por ano</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Comparison Table -->
+    <section id="comparativo" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">O que está incluso em cada plano</h2>
+          <p class="mt-2 text-sm text-slate-600 sm:text-base">Filtre por módulo para comparar exatamente o que cada pacote entrega na sua rotina.</p>
+        </div>
+        <div id="feature-filters" class="flex flex-wrap gap-2">
+          <button type="button" data-cat="all" class="filter-btn rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white">Todos</button>
+          <button type="button" data-cat="pje" class="filter-btn rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Automação PJe</button>
+          <button type="button" data-cat="multi" class="filter-btn rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">SISPERJUD & eProc</button>
+          <button type="button" data-cat="ia" class="filter-btn rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">IA & LGPD</button>
+          <button type="button" data-cat="ajg" class="filter-btn rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">AJG & Clínica</button>
+        </div>
+      </div>
+
+      <div class="mt-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full min-w-[700px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
+              <th class="px-5 py-4">Recurso</th>
+              <th class="px-4 py-4 text-center">Essencial<br><span class="font-semibold normal-case text-slate-500">R$ 119/mês</span></th>
+              <th class="px-4 py-4 text-center">Automação PJe<br><span class="font-semibold normal-case text-slate-500">R$ 199/mês</span></th>
+              <th class="bg-sky-50/70 px-4 py-4 text-center text-sky-900">Profissional + IA<br><span class="font-semibold normal-case text-sky-700">R$ 299/mês</span></th>
+              <th class="px-4 py-4 text-center">Clínica / Enterprise<br><span class="font-semibold normal-case text-slate-500">R$ 449/mês</span></th>
+            </tr>
+          </thead>
+          <tbody id="feature-tbody" class="divide-y divide-slate-100">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="border-t border-slate-200 bg-slate-50/70 px-4 py-16 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl">
+        <div class="text-center">
+          <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Perguntas Frequentes</h2>
+          <p class="mt-2 text-sm text-slate-600 sm:text-base">Tudo o que médicos peritos costumam perguntar antes de ativar o plano.</p>
+        </div>
+        <div id="faq-list" class="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-6 shadow-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="rounded-3xl bg-slate-900 px-6 py-12 text-center text-white shadow-xl sm:px-12">
+        <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Pronto para eliminar horas de download, protocolo manual e conferência AJG?</h2>
+        <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">
+          Instale a versão v2.2.22 direto na Chrome Web Store, teste por 15 dias sem cartão de crédito e ative seu plano em minutos via Pix ou Cartão.
+        </p>
+        <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href="https://chromewebstore.google.com/detail/medpje/lnafmhkigohgkeodekeogpeihijmacla" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-sky-400 sm:w-auto">
+            <i data-lucide="chrome" class="h-4 w-4"></i>
+            Instalar Grátis na Chrome Web Store
+          </a>
+          <a href="https://wa.me/5588999985046?text=Ol%C3%A1!%20Quero%20tirar%20uma%20d%C3%BAvida%20sobre%20os%20planos%20do%20MedPJe%20v2.2.22." target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-700 sm:w-auto">
+            <i data-lucide="message-circle" class="h-4 w-4 text-emerald-400"></i>
+            Falar no WhatsApp (88) 9.9998-5046
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white px-4 py-10 text-sm text-slate-500 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-900">MedPJe v2.2.22</span>
+        <span>·</span>
+        <span>Extensão para Médicos Peritos Judiciais</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+        <a href="mailto:caralaherick@outlook.com" class="hover:text-slate-900">caralaherick@outlook.com</a>
+        <span>·</span>
+        <a href="https://wa.me/5588999985046" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900">WhatsApp (88) 9.9998-5046</a>
+        <span>·</span>
+        <a href="https://chromewebstore.google.com/detail/medpje/lnafmhkigohgkeodekeogpeihijmacla" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900">Chrome Web Store</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Checkout / Activation Modal -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+      <button type="button" id="modal-close-btn" class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Fechar modal">
+        <i data-lucide="x" class="h-5 w-5"></i>
+      </button>
+
+      <div class="pr-8">
+        <span class="inline-flex items-center rounded-md bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-800">Ativação Rápida MedPJe</span>
+        <h3 id="modal-title" class="mt-2 text-xl font-extrabold text-slate-900">Profissional + IA</h3>
+        <p id="modal-price-summary" class="mt-1 text-sm font-medium text-slate-600">R$ 299,00/mês · Até 150 laudos/mês</p>
+      </div>
+
+      <div class="mt-5 space-y-4">
+        <div>
+          <label for="input-doctor-name" class="block text-xs font-semibold text-slate-700">Nome do Perito (opcional)</label>
+          <input id="input-doctor-name" type="text" placeholder="Ex.: Dr. João Silva" class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20" />
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="input-crm" class="block text-xs font-semibold text-slate-700">CRM / UF (opcional)</label>
+            <input id="input-crm" type="text" placeholder="Ex.: CRM-CE 12345" class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20" />
+          </div>
+          <div>
+            <label for="input-email" class="block text-xs font-semibold text-slate-700">E-mail de liberação (opcional)</label>
+            <input id="input-email" type="email" placeholder="seuemail@dominio.com" class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20" />
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold text-slate-700">Forma de pagamento preferida</span>
+          <div class="mt-1.5 grid grid-cols-2 gap-2.5">
+            <button type="button" data-pay="Pix" class="pay-method-btn flex items-center justify-center gap-2 rounded-xl border-2 border-sky-600 bg-sky-50 px-3 py-2.5 text-sm font-bold text-sky-900">
+              <i data-lucide="qr-code" class="h-4 w-4 text-sky-600"></i>
+              Pix (Liberação imediata)
+            </button>
+            <button type="button" data-pay="Cartão de Crédito" class="pay-method-btn flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="credit-card" class="h-4 w-4 text-slate-500"></i>
+              Cartão de Crédito
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+        <a id="modal-whatsapp-link" href="https://wa.me/5588999985046" target="_blank" rel="noopener noreferrer" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
+          <i data-lucide="message-circle" class="h-4 w-4"></i>
+          Finalizar pelo WhatsApp
+        </a>
+        <button type="button" id="modal-copy-btn" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50">
+          <i data-lucide="copy" class="h-4 w-4 text-slate-500"></i>
+          Copiar Pedido
+        </button>
+      </div>
+      <p class="mt-3 text-center text-xs text-slate-500">Atendimento direto com o suporte MedPJe · Liberação vinculada ao seu e-mail Chrome.</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white opacity-0 shadow-lg transition-all duration-200">
+    Resumo copiado!
+  </div>
+
+  <script>
+    (function () {
+      const AJG_CEILING = 300;
+      const WHATSAPP_NUMBER = '5588999985046';
+
+      const PLANS = [
+        {
+          id: 'essencial',
+          name: 'Essencial',
+          badge: null,
+          subtitle: 'Organização clínica e download em lote',
+          limitLabel: 'Até 30 laudos/mês',
+          limitNum: 30,
+          monthly: 119,
+          highlight: false,
+          whatsappTag: 'Essencial (R$ 119/mês - 30 laudos)',
+          features: [
+            'Download em lote de processos no PJe',
+            'Agenda, Prazos e Dossiê Offline HTML',
+            'Prontuário Clínico integrado',
+            'Gerador de Laudos em PDF',
+            'Sem robôs de protocolo, IA ou AJG'
+          ]
+        },
+        {
+          id: 'automacao',
+          name: 'Automação PJe',
+          badge: null,
+          subtitle: 'Protocolo automático e controle AJG',
+          limitLabel: 'Até 80 laudos/mês',
+          limitNum: 80,
+          monthly: 199,
+          highlight: false,
+          whatsappTag: 'Automação PJe (R$ 199/mês - 80 laudos)',
+          features: [
+            'Tudo do plano Essencial',
+            'Robôs de Protocolo de Laudos em lote',
+            'Protocolo de Ausências incluso',
+            'Conciliação AJG (funil 4 etapas)',
+            'Monitor de Prazos com alertas'
+          ]
+        },
+        {
+          id: 'profissional',
+          name: 'Profissional + IA',
+          badge: 'Mais Popular',
+          subtitle: 'Automação total + IA + Multi-Portal',
+          limitLabel: 'Até 150 laudos/mês',
+          limitNum: 150,
+          monthly: 299,
+          highlight: true,
+          whatsappTag: 'Profissional + IA (R$ 299/mês - 150 laudos)',
+          features: [
+            'Todos os robôs de PJe (ausências inclusas)',
+            'IA (Resumo, Pré-Laudo c/ IDs PJe & Quesitos)',
+            'Pontes SISPERJUD e eProc / BPS-LOAS',
+            'Prontuário + .DOCX p/ lote + Funil AJG',
+            'Calculadora Tributária inclusa'
+          ]
+        },
+        {
+          id: 'enterprise',
+          name: 'Clínica / Enterprise',
+          badge: 'Ilimitado',
+          subtitle: 'Todos os 19 módulos sem limites',
+          limitLabel: 'Laudos e ausências ilimitados',
+          limitNum: 200,
+          monthly: 449,
+          highlight: false,
+          whatsappTag: 'Clínica / Enterprise (R$ 449/mês - Ilimitado + TV)',
+          features: [
+            'Laudos e ausências 100% ilimitados',
+            'Todos os 19 módulos liberados',
+            'Painel TV Chamador para recepção',
+            'PJe + SISPERJUD + eProc/BPS + IA',
+            'Suporte prioritário via WhatsApp'
+          ]
+        }
+      ];
+
+      const FEATURES_TABLE = [
+        { cat: 'pje', name: 'Download em lote de processos (PDF/TXT) no PJe', vals: [true, true, true, true] },
+        { cat: 'pje', name: 'Agenda, Prazos, Dossiê Offline e Prontuário Clínico', vals: [true, true, true, true] },
+        { cat: 'pje', name: 'Robôs de Protocolo de Laudos e Ausências em lote', vals: [false, true, true, true] },
+        { cat: 'multi', name: 'Ponte SISPERJUD (interceptação passiva + dock)', vals: [false, false, true, true] },
+        { cat: 'multi', name: 'Ponte eProc & BPS / BPC-LOAS (detecção + checklist)', vals: [false, false, true, true] },
+        { cat: 'ia', name: 'IA (Resumo, Pré-Laudo com citações de ID/página PJe e Quesitos)', vals: [false, false, true, true] },
+        { cat: 'ia', name: 'Exportação .DOCX pronta p/ protocolo + privacidade LGPD local', vals: [false, false, true, true] },
+        { cat: 'ajg', name: 'Conciliação e Funil de Honorários AJG (4 etapas)', vals: [false, true, true, true] },
+        { cat: 'ajg', name: 'Calculadora Tributária para peritos', vals: [false, false, true, true] },
+        { cat: 'ajg', name: 'Painel TV Chamador para recepção da clínica', vals: [false, false, false, true] },
+        { cat: 'ajg', name: 'Franquia mensal de laudos', vals: ['Até 30', 'Até 80', 'Até 150', 'Ilimitado'] },
+        { cat: 'ajg', name: 'Suporte técnico', vals: ['Padrão', 'Padrão', 'Padrão', 'Prioritário'] }
+      ];
+
+      const FAQ_ITEMS = [
+        {
+          q: 'Por que o MedPJe é muito mais econômico que concorrentes em volumes altos?',
+          a: 'Concorrentes baseados em nuvem cobram por crédito ou palavra porque repassam custos de servidores e APIs de IA. O MedPJe v2.2.22 faz a indexação dos PDFs do PJe diretamente no seu navegador e integra-se à sua própria conta do ChatGPT, Claude ou Gemini — zerando o custo variável de API.'
+        },
+        {
+          q: 'Os prontuários e processos dos periciandos ficam seguros na LGPD?',
+          a: 'Sim. O MedPJe opera com arquitetura local-first: os arquivos baixados do PJe, a pauta offline, o prontuário clínico e o indexador de IDs/páginas rodam no seu próprio computador, sem enviar autos judiciais para bancos de dados de terceiros.'
+        },
+        {
+          q: 'Como funciona o teste grátis de 15 dias?',
+          a: 'Basta instalar a extensão pela Chrome Web Store e fazer login com seu e-mail. Você recebe 15 dias ou até 20 laudos gratuitos para testar download em lote, protocolo, AJG e pré-laudo na sua rotina real — sem precisar cadastrar cartão de crédito.'
+        },
+        {
+          q: 'Qual a diferença entre o Automação PJe (R$ 199) e o Profissional + IA (R$ 299)?',
+          a: 'O Automação PJe foca no operacional do PJe (download em lote, robôs de protocolo de laudos e ausências até 80/mês e conciliação AJG). O Profissional + IA sobe o limite para 150 laudos/mês e adiciona IA com citações auditáveis do PJe, pontes SISPERJUD e eProc/BPS e a Calculadora Tributária.'
+        },
+        {
+          q: 'O plano Clínica / Enterprise (R$ 449) inclui o Painel TV Chamador?',
+          a: 'Sim. Além de laudos e ausências ilimitados e todos os 19 módulos do sistema liberados, o plano Clínica / Enterprise inclui o Painel TV Chamador para a recepção do consultório e suporte prioritário.'
+        },
+        {
+          q: 'Como funciona a ativação após a escolha do plano?',
+          a: 'Ao clicar em Escolher Plano, você envia o resumo do pedido pelo WhatsApp oficial do suporte (88) 9.9998-5046. Após a confirmação do pagamento via Pix ou Cartão, sua licença é liberada no e-mail da extensão em poucos minutos, sem fidelidade.'
+        }
+      ];
+
+      let state = {
+        volume: 60,
+        featureFilter: 'all',
+        openFaq: 0,
+        selectedPlan: null,
+        paymentMethod: 'Pix'
+      };
+
+      const fmtBRL = (val) =>
+        'R$ ' + Number(val).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const fmtBRLInt = (val) =>
+        'R$ ' + Number(val).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+      function getLaudoAssistPrice(vol) {
+        if (vol <= 10) return { price: 117.9, tier: 'Essencial (10)' };
+        if (vol <= 25) return { price: 227.9, tier: 'Regular (25)' };
+        if (vol <= 50) return { price: 347.9, tier: 'Profissional (50)' };
+        if (vol <= 100) return { price: 597.9, tier: 'Avançado (100)' };
+        if (vol <= 150) return { price: 847.9, tier: 'Expert (150)' };
+        if (vol <= 200) return { price: 1097.9, tier: 'Master (200)' };
+        if (vol <= 250) return { price: 1372.5, tier: 'Master 250' };
+        return { price: 1647.0, tier: 'Master 300' };
+      }
+
+      function getRecommendedMedPJe(vol) {
+        if (vol <= 30) return PLANS[0];
+        if (vol <= 80) return PLANS[1];
+        if (vol <= 150) return PLANS[2];
+        return PLANS[3];
+      }
+
+      function renderPlans() {
+        const grid = document.getElementById('plans-grid');
+
+        grid.innerHTML = PLANS.map((p) => {
+          const price = p.monthly;
+          const unitCost = price / p.limitNum;
+          const payback = price / AJG_CEILING;
+          const borderClass = p.highlight
+            ? 'border-2 border-sky-600 ring-4 ring-sky-600/10 shadow-lg'
+            : 'border border-slate-200 shadow-sm hover:border-slate-300';
+
+          const badgeHtml = p.badge
+            ? `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                p.highlight ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white'
+              }">${p.badge}</span>`
+            : '';
+
+          const featuresHtml = p.features
+            .map(
+              (f) =>
+                `<li class="flex items-start gap-2.5 text-sm text-slate-700">
+                  <i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-sky-600"></i>
+                  <span>${f}</span>
+                </li>`
+            )
+            .join('');
+
+          return `
+            <article class="flex flex-col justify-between rounded-2xl bg-white p-6 transition ${borderClass}">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-lg font-extrabold text-slate-900">${p.name}</h3>
+                  ${badgeHtml}
+                </div>
+                <p class="mt-1 text-xs text-slate-500">${p.subtitle}</p>
+
+                <div class="mt-5">
+                  <div class="flex items-baseline gap-1">
+                    <span class="tabular-nums text-4xl font-extrabold tracking-tight text-slate-900">${fmtBRLInt(price)}</span>
+                    <span class="text-sm font-medium text-slate-500">/mês</span>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-500">Cobrança mensal · Sem fidelidade</p>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200/70">
+                  <span>${p.limitLabel}</span>
+                  <span class="tabular-nums text-sky-800">${payback.toFixed(2).replace('.', ',')} AJG</span>
+                </div>
+
+                <ul class="mt-5 space-y-2.5">
+                  ${featuresHtml}
+                </ul>
+              </div>
+
+              <div class="mt-7 pt-4 border-t border-slate-100">
+                <button type="button" data-plan-id="${p.id}" class="select-plan-btn w-full rounded-xl px-4 py-3 text-sm font-bold transition ${
+                  p.highlight
+                    ? 'bg-sky-600 text-white shadow-sm hover:bg-sky-700'
+                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                }">
+                  Escolher ${p.name}
+                </button>
+                <p class="mt-2 text-center text-[11px] text-slate-500">
+                  ${p.id === 'enterprise' ? 'Em 200 laudos:' : 'No limite:'}
+                  <strong class="tabular-nums text-slate-700">${fmtBRL(unitCost)}/laudo</strong>
+                </p>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.select-plan-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const plan = PLANS.find((x) => x.id === btn.dataset.planId);
+            if (plan) openModal(plan);
+          });
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderCalculator() {
+        const vol = state.volume;
+        const plan = getRecommendedMedPJe(vol);
+        const medPrice = plan.monthly;
+        const la = getLaudoAssistPrice(vol);
+        const piataPrice = vol * 10.99;
+
+        const maxVal = Math.max(medPrice, la.price, piataPrice, 1);
+        const unitCost = medPrice / vol;
+        const payback = medPrice / AJG_CEILING;
+
+        const saveLaMonth = Math.max(0, la.price - medPrice);
+        const savePiataMonth = Math.max(0, piataPrice - medPrice);
+
+        document.getElementById('volume-readout').textContent = vol;
+        document.getElementById('bar-volume-label').textContent = vol;
+        document.getElementById('calc-plan-name').textContent = plan.name;
+        document.getElementById('calc-medpje-price').textContent = `${fmtBRLInt(medPrice)}/mês`;
+        document.getElementById('calc-unit-cost').textContent = fmtBRL(unitCost);
+        document.getElementById('calc-payback').textContent = `${payback.toFixed(2).replace('.', ',')} laudo AJG`;
+
+        document.getElementById('bar-medpje-tier').textContent = plan.name;
+        document.getElementById('bar-medpje-val').textContent = `${fmtBRL(medPrice)}/mês`;
+        document.getElementById('bar-medpje-fill').style.width = `${Math.max(8, (medPrice / maxVal) * 100)}%`;
+
+        document.getElementById('bar-la-tier').textContent = la.tier;
+        document.getElementById('bar-la-val').textContent = `${fmtBRL(la.price)}/mês`;
+        document.getElementById('bar-la-fill').style.width = `${Math.max(8, (la.price / maxVal) * 100)}%`;
+
+        document.getElementById('bar-piata-val').textContent = `${fmtBRL(piataPrice)}/mês`;
+        document.getElementById('bar-piata-fill').style.width = `${Math.max(8, (piataPrice / maxVal) * 100)}%`;
+
+        document.getElementById('save-la-month').textContent = `${fmtBRL(saveLaMonth)}/mês`;
+        document.getElementById('save-la-year').textContent = `${fmtBRL(saveLaMonth * 12)} economizados por ano`;
+
+        document.getElementById('save-piata-month').textContent = `${fmtBRL(savePiataMonth)}/mês`;
+        document.getElementById('save-piata-year').textContent = `${fmtBRL(savePiataMonth * 12)} economizados por ano`;
+      }
+
+      function renderFeatureTable() {
+        const tbody = document.getElementById('feature-tbody');
+        const rows = state.featureFilter === 'all'
+          ? FEATURES_TABLE
+          : FEATURES_TABLE.filter((r) => r.cat === state.featureFilter);
+
+        const renderCell = (val, isPro) => {
+          const bg = isPro ? 'bg-sky-50/40' : '';
+          if (val === true) {
+            return `<td class="${bg} px-4 py-3.5 text-center"><i data-lucide="check-circle-2" class="mx-auto h-5 w-5 text-emerald-600"></i></td>`;
+          }
+          if (val === false) {
+            return `<td class="${bg} px-4 py-3.5 text-center"><span class="text-slate-300">—</span></td>`;
+          }
+          return `<td class="${bg} px-4 py-3.5 text-center text-xs font-bold text-slate-800">${val}</td>`;
+        };
+
+        tbody.innerHTML = rows
+          .map(
+            (r) => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-5 py-3.5 font-medium text-slate-800">${r.name}</td>
+                ${renderCell(r.vals[0], false)}
+                ${renderCell(r.vals[1], false)}
+                ${renderCell(r.vals[2], true)}
+                ${renderCell(r.vals[3], false)}
+              </tr>
+            `
+          )
+          .join('');
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderFaq() {
+        const container = document.getElementById('faq-list');
+        container.innerHTML = FAQ_ITEMS.map((item, idx) => {
+          const isOpen = state.openFaq === idx;
+          return `
+            <div class="py-4">
+              <button type="button" data-faq-idx="${idx}" class="faq-toggle flex w-full items-center justify-between gap-4 text-left">
+                <span class="text-sm font-bold text-slate-900 sm:text-base">${item.q}</span>
+                <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="h-5 w-5 shrink-0 text-slate-400"></i>
+              </button>
+              <div class="${isOpen ? 'mt-2.5 block' : 'hidden'} text-sm leading-relaxed text-slate-600">
+                ${item.a}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.faq-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.faqIdx);
+            state.openFaq = state.openFaq === idx ? -1 : idx;
+            renderFaq();
+          });
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function buildOrderMessage() {
+        const sel = state.selectedPlan;
+        if (!sel) return 'Olá! Gostaria de assinar o MedPJe v2.2.22.';
+        const docName = document.getElementById('input-doctor-name').value.trim();
+        const crm = document.getElementById('input-crm').value.trim();
+        const email = document.getElementById('input-email').value.trim();
+
+        const lines = [
+          `Olá! Quero ativar o *MedPJe v2.2.22*:`,
+          `• Plano: *${sel.whatsappTag}*`,
+          `• Pagamento: *${state.paymentMethod}*`
+        ];
+        if (docName) lines.push(`• Perito: ${docName}`);
+        if (crm) lines.push(`• CRM: ${crm}`);
+        if (email) lines.push(`• E-mail da licença: ${email}`);
+        return lines.join('\n');
+      }
+
+      function syncModalLinks() {
+        const msg = buildOrderMessage();
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        document.getElementById('modal-whatsapp-link').setAttribute('href', waUrl);
+      }
+
+      function openModal(plan) {
+        state.selectedPlan = plan;
+        document.getElementById('modal-title').textContent = plan.name;
+        document.getElementById('modal-price-summary').textContent = `${fmtBRL(plan.monthly)}/mês · ${plan.limitLabel}`;
+        syncModalLinks();
+
+        const modal = document.getElementById('checkout-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('checkout-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function showToast(text) {
+        const el = document.getElementById('toast');
+        el.textContent = text;
+        el.classList.remove('opacity-0', 'translate-y-4');
+        el.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-4');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      // Event Listeners
+      document.getElementById('volume-slider').addEventListener('input', (e) => {
+        state.volume = Number(e.target.value);
+        renderCalculator();
+      });
+
+      document.getElementById('calc-select-btn').addEventListener('click', () => {
+        const plan = getRecommendedMedPJe(state.volume);
+        openModal(plan);
+      });
+
+      document.getElementById('nav-cta-btn').addEventListener('click', () => openModal(PLANS[2]));
+      document.getElementById('mobile-cta-btn').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.add('hidden');
+        openModal(PLANS[2]);
+      });
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          document.getElementById('mobile-menu').classList.add('hidden');
+        });
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.featureFilter = btn.dataset.cat;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            if (b.dataset.cat === state.featureFilter) {
+              b.className = 'filter-btn rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white';
+            } else {
+              b.className = 'filter-btn rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+            }
+          });
+          renderFeatureTable();
+        });
+      });
+
+      document.querySelectorAll('.pay-method-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.paymentMethod = btn.dataset.pay;
+          document.querySelectorAll('.pay-method-btn').forEach((b) => {
+            if (b.dataset.pay === state.paymentMethod) {
+              b.className = 'pay-method-btn flex items-center justify-center gap-2 rounded-xl border-2 border-sky-600 bg-sky-50 px-3 py-2.5 text-sm font-bold text-sky-900';
+            } else {
+              b.className = 'pay-method-btn flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50';
+            }
+          });
+          syncModalLinks();
+        });
+      });
+
+      ['input-doctor-name', 'input-crm', 'input-email'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', syncModalLinks);
+      });
+
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('checkout-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'checkout-modal') closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      document.getElementById('modal-copy-btn').addEventListener('click', () => {
+        const text = buildOrderMessage();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Resumo do pedido copiado!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resumo do pedido copiado!');
+        } catch (err) {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Initial render
+      renderPlans();
+      renderCalculator();
+      renderFeatureTable();
+      renderFaq();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
