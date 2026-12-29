@@ -542,8 +542,8 @@
         { cat: 'ia', name: 'Exportação .DOCX pronta p/ protocolo + privacidade LGPD local', vals: [false, false, true, true] },
         { cat: 'ia', name: 'OCR local 100% offline (PDFs escaneados, JPG, PNG, WEBP)', vals: [false, true, true, true] },
         { cat: 'ia', name: 'Anonimização rápida LGPD (14 padrões + restauração automática)', vals: [false, false, true, true] },
-        { cat: 'pauta', name: 'Radar DJEN & DataJud (CNJ) agrupado por processo c/ leitura local', vals: [true, true, true, true] },
-        { cat: 'pauta', name: 'Exportação rápida Google Agenda (.ICS) com alertas D-1 e 1h', vals: [true, true, true, true] },
+        { cat: 'pje', name: 'Radar DJEN & DataJud (CNJ) agrupado por processo c/ leitura local', vals: [true, true, true, true] },
+        { cat: 'pje', name: 'Exportação rápida Google Agenda (.ICS) com alertas D-1 e 1h', vals: [true, true, true, true] },
         { cat: 'ajg', name: 'Conciliação e Funil de Honorários AJG (4 etapas)', vals: [false, true, true, true] },
         { cat: 'ajg', name: 'Calculadora Tributária para peritos', vals: [false, false, true, true] },
         { cat: 'ajg', name: 'Painel TV Chamador para recepção da clínica', vals: [false, false, false, true] },
@@ -560,7 +560,6 @@
           q: 'Os prontuários e processos dos periciandos ficam seguros na LGPD?',
           a: 'Sim. O MedPJe opera com arquitetura local-first: os arquivos baixados do PJe, a pauta offline, o prontuário clínico e o indexador de IDs/páginas rodam no seu próprio computador, sem enviar autos judiciais para bancos de dados de terceiros.'
         },
-        },
         {
           q: 'O OCR para PDFs escaneados envia exames para algum servidor?',
           a: 'Não. A partir da v2.2.25, o MedPJe executa PDF.js e Tesseract (WebAssembly) 100% offline dentro do próprio navegador Chrome. Nenhum atestado ou laudo digitalizado sai do seu computador.'
@@ -568,6 +567,7 @@
         {
           q: 'Como funciona o Radar DJEN e por que ele não derruba meu login no PJe?',
           a: 'O Radar consulta diretamente a API pública oficial do CNJ (comunicaapi.pje.jus.br), agrupa publicações repetidas do mesmo processo, destaca novidades com selo Novo e abre o texto completo dentro do próprio MedPJe — sem navegar para a consulta pública do tribunal.'
+        },
         {
           q: 'Como funciona o teste grátis de 15 dias?',
           a: 'Basta instalar a extensão pela Chrome Web Store e fazer login com seu e-mail. Você recebe 15 dias ou até 20 laudos gratuitos para testar download em lote, protocolo, AJG e pré-laudo na sua rotina real — sem precisar cadastrar cartão de crédito.'
